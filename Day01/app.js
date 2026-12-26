@@ -6,6 +6,8 @@
 // element.style.fontSize="80px";
 // element.style.color="black";
 
+// const { createElement } = require("react");
+
 // const { createElement } = require("react"); // Corrected
 
 
@@ -18,7 +20,7 @@
 // element2.style.color="green";
 
 const React={
-    createElement:function(tag,attributes,children){
+    createElement:function(tag,attributes,...children){
         return{
             type:tag,
             props:{
@@ -32,13 +34,19 @@ const React={
 
 const ReactDOM={
     render: function(reactElement,parent){
-        const element=document.createElement(reactElement.type); // Corrected
+        const element=document.createElement(reactElement.type);
         for(const key in reactElement.props){
             if(key=="style"){
                 Object.assign(element.style,reactElement.props.style);
             }
             else if(key=="children"){
-                element.textContent=reactElement.props.children;
+                for(const child of reactElement.props.children){
+                    if(typeof child=="object"){
+                        ReactDOM.render(child,element);
+                    }else{
+                        element.append(child);
+                    }
+                }
 
             }else{
                 element[key]=reactElement.props[key];
@@ -75,13 +83,19 @@ const ReactDOM={
 //         parent.append(child);
 //     }
 // }
+
 const element=React.createElement('h1',{ id:"first",className:"second",style:{backgroundColor:"pink",fontSize:"100px",color:"green"}},"Hello Sanjay!🥰❤️");
+
 const element2=React.createElement('h1',{ id:"third",className:"second",style:{backgroundColor:"pink",fontSize:"100px",color:"red"}},"Sab sahi h bhai kya chaal raha h 🥰❤️");
 
+const div=React.createElement('div',null,element,element2);
+
 const root=document.getElementById("root");
+
 // root.append(element);
 // root.append(element2)
 
 //ReactDom.render(element,root);
 //ReactDom.render(element2,root);
-ReactDOM.render(element,root);
+
+ReactDOM.render(div,root);
